@@ -6,7 +6,7 @@
   "scripts": {
     "run": "tsx src/index.ts",
     "test": "tsx --test src/__tests__/**/*.ts",
-    "test:coverage": "c8 --include=src/state-machine.ts tsx --test src/__tests__/**/*.ts"
+    "test:coverage": "c8 --include=src/lib/**/*.ts tsx --test src/__tests__/**/*.ts"
   },
   "repository": {
     "type": "git",

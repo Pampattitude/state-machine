@@ -6,6 +6,16 @@
 ## ⚠️ CRITICAL: Always Document Technical Decisions
 **When choosing between libraries, tools, or architectural approaches, you MUST add a decision record to `.github/decisions/`** with format `YYYY-MM-DD-short-description.md`. Document: context, options considered, decision made, and consequences.
 
+## ⚠️ CRITICAL: Keep This File Up-to-Date
+**After ANY change that affects the API, types, test structure, or project organization, you MUST update this file to reflect the current state.** This includes:
+- New or modified exports
+- Changed type signatures
+- New test files or categories
+- Modified project structure
+- Changed commands or scripts
+
+This file is the source of truth for AI agents working on this project.
+
 ## Project Overview
 A TypeScript state machine library that evaluates state transitions based on conditional functions. The library supports sync/async transitions, context-based conditions, and automatic cycle detection.
 
@@ -25,22 +35,28 @@ npm run run              # Run example (src/index.ts)
 ## Project Structure
 ```
 src/
-├── state-machine.ts     # Core library - evaluate() function and types
+├── state-machine.ts     # Barrel export - public API (re-exports from lib/)
 ├── index.ts             # Usage example
+├── lib/
+│   ├── types.ts         # Type definitions (TransitionEvaluationFunction, etc.)
+│   ├── errors.ts        # CycleDetectedError class
+│   ├── evaluate.ts      # Main evaluate() function
+│   ├── evaluate-once.ts # evaluateOnce() function
+│   └── find-next-transition.ts  # Internal helper (not exported)
 └── __tests__/
-    ├── transitions/     # Basic, async, context, multiple-candidate tests
-    ├── cycles/          # Cycle detection tests
+    ├── transitions/     # Basic, async, context, multiple-candidate, evaluate-once tests
+    ├── cycles/          # Cycle detection and throwOnCycle tests
     ├── edge-cases/      # Edge cases and different start states
     └── scenarios/       # Real-world workflow examples
 ```
 
 ## Core API
 
-### `evaluate(startState, stateMachine, context)`
+### `evaluate(startState, stateMachine, context, options?)`
 Evaluates the state machine from `startState`, following transitions until none match or a cycle is detected.
 
 ```typescript
-import { evaluate } from "./state-machine";
+import { evaluate, CycleDetectedError } from "./state-machine";
 
 const stateMachine = {
   start: { step1: (ctx) => ctx.ready },  // Transition if ctx.ready is true
@@ -48,7 +64,29 @@ const stateMachine = {
   end: {},                                // Terminal state (no transitions)
 };
 
+// Default behavior: returns last valid state before cycle
 const finalState = await evaluate("start", stateMachine, { ready: true });
+
+// Throw error on cycle detection
+try {
+  await evaluate("start", stateMachine, context, { throwOnCycle: true });
+} catch (e) {
+  if (e instanceof CycleDetectedError) {
+    console.log(`Cycle: ${e.fromState} -> ${e.toState}`);
+  }
+}
+```
+
+### `evaluateOnce(currentState, stateMachine, context)`
+Executes a single transition from the current state. Useful for step-by-step evaluation or when you need manual control over transitions.
+
+```typescript
+import { evaluateOnce } from "./state-machine";
+
+// Execute one transition at a time
+let state = "start";
+state = await evaluateOnce(state, stateMachine, context); // start -> step1
+state = await evaluateOnce(state, stateMachine, context); // step1 -> end
 ```
 
 ### Type Definitions
@@ -56,6 +94,10 @@ const finalState = await evaluate("start", stateMachine, { ready: true });
 - `StateTransitions<TStates, TContext>` - Partial mapping of states to transition functions
 - `StateMachineDefinition<TStates, TContext>` - All states as keys, each with optional transitions
 - `ExtractStates<T>` - Helper to extract state union from a state machine type
+- `EvaluateOptions` - `{ throwOnCycle?: boolean }`
+- `CycleDetectedError` - Error class with `fromState` and `toState` properties
+
+The library is **100% type-safe** with full generic support. The `TContext` type is inferred from the context object passed to `evaluate()` or `evaluateOnce()`, and transition functions receive the correctly typed context.
 
 ## Key Behaviors
 1. **First-match wins**: When multiple transitions exist, the first one returning `true` is taken
@@ -72,10 +114,12 @@ Uses Node.js built-in test runner (`node:test`) with `tsx`:
 ### Test Categories
 | Directory | Coverage |
 |-----------|----------|
-| `transitions/` | basic.ts, async.ts, context.ts, multiple-candidates.ts |
-| `cycles/` | cycle-detection.ts |
+| `transitions/` | basic.ts, async.ts, context.ts, multiple-candidates.ts, evaluate-once.ts |
+| `cycles/` | cycle-detection.ts, throw-on-cycle.ts |
 | `edge-cases/` | edge-cases.ts (single state, large machines, undefined functions) |
 | `scenarios/` | real-world.ts (order processing, auth, document approval, game AI) |
+
+**Current test count**: 54 tests across 10 suites with **100% coverage**
 
 ## Code Conventions
 - Use `assert.strictEqual()` over `assert.ok()` for clarity
@@ -108,6 +152,9 @@ Decision records are stored in [.github/decisions/](.github/decisions/) with one
 > **Note to AI agents**: When making significant changes, you MUST add a new file to `.github/history/` with the format `YYYY-MM-DD-short-description.md`. See existing files for examples.
 
 History entries are stored in [.github/history/](.github/history/) with one file per entry:
+- [2026-01-01-modular-file-structure.md](history/2026-01-01-modular-file-structure.md) - Split state-machine.ts into lib/ modules
+- [2026-01-01-full-type-safety.md](history/2026-01-01-full-type-safety.md) - Removed `any`, added TContext generic
+- [2026-01-01-evaluate-once-and-throw-on-cycle.md](history/2026-01-01-evaluate-once-and-throw-on-cycle.md) - Added evaluateOnce() and throwOnCycle option
 - [2026-01-01-100-percent-coverage.md](history/2026-01-01-100-percent-coverage.md) - Achieved 100% code coverage
 - [2026-01-01-code-coverage.md](history/2026-01-01-code-coverage.md) - Added code coverage reporting
 - [2026-01-01-expanded-test-coverage.md](history/2026-01-01-expanded-test-coverage.md) - Expanded to 39 tests
