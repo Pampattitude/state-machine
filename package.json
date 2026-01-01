@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "run": "tsx src/index.ts",
-    "test": "tsx --test src/__tests__/**/*.ts"
+    "test": "tsx --test src/__tests__/**/*.ts",
+    "test:coverage": "c8 --include=src/state-machine.ts tsx --test src/__tests__/**/*.ts"
   },
   "repository": {
     "type": "git",
@@ -19,6 +20,7 @@
   "homepage": "https://github.com/Pampattitude/state-machine#readme",
   "devDependencies": {
     "@types/node": "^25.0.3",
+    "c8": "^10.1.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

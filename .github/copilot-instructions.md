@@ -1,5 +1,8 @@
 # State Machine Library - AI Coding Instructions
 
+## ⚠️ CRITICAL: Always Update Project History
+**After completing ANY significant change, you MUST add an entry to the Project History section at the bottom of this file.** This includes: adding features, fixing bugs, changing types, adding tests, modifying scripts, or any other meaningful work. No exceptions.
+
 ## Project Overview
 A TypeScript state machine library that evaluates state transitions based on conditional functions. The library supports sync/async transitions, context-based conditions, and automatic cycle detection.
 
@@ -12,6 +15,7 @@ A TypeScript state machine library that evaluates state transitions based on con
 ```bash
 npm install              # Install dependencies
 npm test                 # Run all tests
+npm run test:coverage    # Run tests with coverage report
 npm run run              # Run example (src/index.ts)
 ```
 
@@ -85,62 +89,12 @@ Uses Node.js built-in test runner (`node:test`) with `tsx`:
 
 ## Project History
 
-> **Note to AI agents**: When making significant changes, add an entry below to help future agents understand the project's evolution. Include date, what was done, and why.
+> **Note to AI agents**: When making significant changes, you MUST add a new file to `.github/history/` with the format `YYYY-MM-DD-short-description.md`. See existing files for examples.
 
-### 2026-01-01 - Expanded Test Coverage to 39 Tests
-**What was done:**
-- Added tests for flexible per-transition context types
-- Added tests for Promise-based transitions (not just async/await)
-- Added test verifying `break` after first match (only one transition evaluated)
-- Added test for null-ish transition values being skipped
-- Added test for all transitions returning false
-- Removed unnecessary JSDoc comments from state-machine.ts for cleaner code
+History entries are stored in [.github/history/](.github/history/) with one file per entry:
+- [2026-01-01-code-coverage.md](history/2026-01-01-code-coverage.md) - Added code coverage reporting
+- [2026-01-01-expanded-test-coverage.md](history/2026-01-01-expanded-test-coverage.md) - Expanded to 39 tests
+- [2026-01-01-flexible-context-types.md](history/2026-01-01-flexible-context-types.md) - Per-transition context types
+- [2026-01-01-initial-setup.md](history/2026-01-01-initial-setup.md) - Initial project setup
 
-**Test count**: 33 → 39 tests across 8 suites
-
-### 2026-01-01 - Flexible Per-Transition Context Types
-**What was done:**
-- Removed unified `TContext` generic from all type definitions
-- Changed `TransitionEvaluationFunction` to accept `any` context, allowing each transition to define its own parameter type
-- Updated `evaluate()` to accept `object` instead of a specific `TContext`
-
-**Why:**
-- Enables different context shapes per transition (e.g., `{moveToStep2: boolean}` for one, `{done: boolean}` for another)
-- More flexible for real-world workflows where different transitions need different data
-- Trade-off: Less type safety at the `evaluate()` call site, but more flexibility in state machine definition
-
-**Example of new pattern:**
-```typescript
-const stateMachine = {
-  start: { step1: async () => true },                                // No context
-  step1: { step2: (ctx: {moveToStep2: boolean}) => ctx.moveToStep2 }, // Own context type  
-  step2: { end: (ctx: {done: boolean}) => ctx.done },                 // Different context
-  end: {},
-};
-```
-
-### 2026-01-01 - Initial Setup & Core Implementation
-**What was done:**
-1. **Project scaffolding**: Initialized npm project with TypeScript, tsx, and @types/node as dev dependencies
-2. **Test runner setup**: Configured Node.js built-in test runner (`node:test`) with tsx
-   - Fixed script from `node --import tsx` (was stalling) to `tsx --test` (works correctly)
-3. **Core implementation**: Created `evaluate()` function in `src/state-machine.ts`
-   - Async state machine evaluation with cycle detection
-   - First-match-wins transition selection
-4. **Type system evolution**:
-   - Started with basic `Record<string, Partial<Record<...>>>` typing
-   - Improved to proper generic inference with `StateMachineDefinition<TStates, TContext>`
-   - Fixed `TransitionEvaluationFunction` - context parameter is required, not optional
-   - Added `const TStateMachine` generic for literal type inference from object literals
-   - Added `ExtractStates<T>` helper type
-5. **Comprehensive test suite**: 33 tests across 8 categories
-   - Reorganized from single file to categorized subdirectories
-   - Categories: transitions (basic, async, context, multiple-candidates), cycles, edge-cases, scenarios
-
-**Key decisions:**
-- Used `tsx` over `ts-node` for simpler setup and faster execution
-- Node.js built-in test runner over Jest/Vitest for zero runtime dependencies
-- State machine uses object literal inference rather than class-based approach
-- Cycle detection prevents infinite loops by tracking visited states
-
-*This file will be updated as the project develops and patterns emerge.*
+*Add new entries to the top of this list when creating new history files.*
