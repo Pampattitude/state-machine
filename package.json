@@ -1,0 +1,25 @@
+{
+  "name": "state-machine",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "run": "tsx src/index.ts",
+    "test": "tsx --test src/__tests__/*.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pampattitude/state-machine.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Pampattitude/state-machine/issues"
+  },
+  "homepage": "https://github.com/Pampattitude/state-machine#readme",
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
