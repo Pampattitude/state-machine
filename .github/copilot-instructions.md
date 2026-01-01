@@ -108,6 +108,7 @@ Decision records are stored in [.github/decisions/](.github/decisions/) with one
 > **Note to AI agents**: When making significant changes, you MUST add a new file to `.github/history/` with the format `YYYY-MM-DD-short-description.md`. See existing files for examples.
 
 History entries are stored in [.github/history/](.github/history/) with one file per entry:
+- [2026-01-01-100-percent-coverage.md](history/2026-01-01-100-percent-coverage.md) - Achieved 100% code coverage
 - [2026-01-01-code-coverage.md](history/2026-01-01-code-coverage.md) - Added code coverage reporting
 - [2026-01-01-expanded-test-coverage.md](history/2026-01-01-expanded-test-coverage.md) - Expanded to 39 tests
 - [2026-01-01-flexible-context-types.md](history/2026-01-01-flexible-context-types.md) - Per-transition context types
