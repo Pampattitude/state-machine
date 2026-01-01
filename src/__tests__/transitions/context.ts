@@ -53,4 +53,36 @@ describe("Context-based transitions", () => {
 
     assert.strictEqual(result, "end");
   });
+
+  it("should support different context types per transition", async () => {
+    const stateMachine = {
+      start: { step1: async () => true },
+      step1: { step2: (ctx: { moveToStep2: boolean }) => ctx.moveToStep2 === true },
+      step2: { end: (ctx: { done: boolean }) => ctx.done === true },
+      end: {},
+    };
+
+    // First evaluation with empty context
+    const result1 = await evaluate("start", stateMachine, {});
+    assert.strictEqual(result1, "step1");
+
+    // Second evaluation with moveToStep2 context
+    const result2 = await evaluate("step1", stateMachine, { moveToStep2: true });
+    assert.strictEqual(result2, "step2");
+
+    // Third evaluation with done context
+    const result3 = await evaluate("step2", stateMachine, { done: true });
+    assert.strictEqual(result3, "end");
+  });
+
+  it("should handle transitions that ignore context", async () => {
+    const stateMachine = {
+      start: { end: () => true },
+      end: {},
+    };
+
+    const result = await evaluate("start", stateMachine, { anyData: "ignored" });
+
+    assert.strictEqual(result, "end");
+  });
 });

@@ -110,4 +110,75 @@ describe("Edge cases", () => {
 
     assert.strictEqual(result, "t5");
   });
+
+  it("should handle state with all transitions returning false", async () => {
+    const context = {};
+    const stateMachine = {
+      start: {
+        a: () => false,
+        b: () => false,
+        c: () => false,
+      },
+      a: {},
+      b: {},
+      c: {},
+    };
+
+    const result = await evaluate("start", stateMachine, context);
+
+    assert.strictEqual(result, "start");
+  });
+
+  it("should break out of transition loop after first match", async () => {
+    let callCount = 0;
+    const context = {};
+    const stateMachine = {
+      start: {
+        first: () => {
+          callCount++;
+          return true;
+        },
+        second: () => {
+          callCount++;
+          return true;
+        },
+      },
+      first: {},
+      second: {},
+    };
+
+    await evaluate("start", stateMachine, context);
+
+    assert.strictEqual(callCount, 1);
+  });
+
+  it("should handle Promise-based transitions", async () => {
+    const context = {};
+    const stateMachine = {
+      start: {
+        end: () => Promise.resolve(true),
+      },
+      end: {},
+    };
+
+    const result = await evaluate("start", stateMachine, context);
+
+    assert.strictEqual(result, "end");
+  });
+
+  it("should handle null-ish transition values by skipping them", async () => {
+    const context = {};
+    const stateMachine = {
+      start: {
+        skipped: null as unknown as () => boolean,
+        end: () => true,
+      },
+      skipped: {},
+      end: {},
+    };
+
+    const result = await evaluate("start", stateMachine, context);
+
+    assert.strictEqual(result, "end");
+  });
 });
