@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "run": "tsx src/index.ts",
-    "test": "tsx --test src/__tests__/*.ts"
+    "test": "tsx --test src/__tests__/**/*.ts"
   },
   "repository": {
     "type": "git",
