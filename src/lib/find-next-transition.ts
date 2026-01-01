@@ -1,12 +1,8 @@
-/* c8 ignore next - imports */
+/* c8 ignore start */
 import type { StateMachineDefinition, StateTransitions } from "./types";
+/* c8 ignore stop */
 
-/**
- * Finds the next valid transition from the current state.
- * Returns the next state if a transition is found, or null if no valid transition exists.
- * @internal
- */
-/* c8 ignore next 5 - generic type parameters */
+/* c8 ignore next 4 */
 export const findNextTransition = async <
   TContext,
   TStateMachine extends StateMachineDefinition<string, TContext>,
@@ -14,12 +10,16 @@ export const findNextTransition = async <
 >(
   currentState: TStates,
   stateMachine: TStateMachine & StateMachineDefinition<TStates, TContext>,
-  context: TContext
+  context: TContext,
 ): Promise<TStates | null> => {
-  const currentTransitions = stateMachine[currentState] as StateTransitions<TStates, TContext>;
+  const currentTransitions = stateMachine[currentState] as StateTransitions<
+    TStates,
+    TContext
+  >;
 
   for (const candidateNextState in currentTransitions) {
-    const evaluationFunction = currentTransitions[candidateNextState as TStates];
+    const evaluationFunction =
+      currentTransitions[candidateNextState as TStates];
     if (!evaluationFunction) {
       continue;
     }

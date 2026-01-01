@@ -44,7 +44,9 @@ describe("Context-based transitions", () => {
   it("should handle nested context properties", async () => {
     const context = { user: { isAdmin: true, level: 5 } };
     const stateMachine = {
-      start: { admin: (ctx: typeof context) => ctx.user.isAdmin && ctx.user.level >= 5 },
+      start: {
+        admin: (ctx: typeof context) => ctx.user.isAdmin && ctx.user.level >= 5,
+      },
       admin: { end: () => true },
       end: {},
     };
@@ -57,7 +59,9 @@ describe("Context-based transitions", () => {
   it("should support different context types per transition", async () => {
     const stateMachine = {
       start: { step1: async () => true },
-      step1: { step2: (ctx: { moveToStep2: boolean }) => ctx.moveToStep2 === true },
+      step1: {
+        step2: (ctx: { moveToStep2: boolean }) => ctx.moveToStep2 === true,
+      },
       step2: { end: (ctx: { done: boolean }) => ctx.done === true },
       end: {},
     };
@@ -67,7 +71,9 @@ describe("Context-based transitions", () => {
     assert.strictEqual(result1, "step1");
 
     // Second evaluation with moveToStep2 context
-    const result2 = await evaluate("step1", stateMachine, { moveToStep2: true });
+    const result2 = await evaluate("step1", stateMachine, {
+      moveToStep2: true,
+    });
     assert.strictEqual(result2, "step2");
 
     // Third evaluation with done context
@@ -81,7 +87,9 @@ describe("Context-based transitions", () => {
       end: {},
     };
 
-    const result = await evaluate("start", stateMachine, { anyData: "ignored" });
+    const result = await evaluate("start", stateMachine, {
+      anyData: "ignored",
+    });
 
     assert.strictEqual(result, "end");
   });

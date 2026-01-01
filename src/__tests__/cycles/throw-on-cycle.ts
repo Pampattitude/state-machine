@@ -11,7 +11,8 @@ describe("throwOnCycle option", () => {
     };
 
     await assert.rejects(
-      async () => evaluate("stateA", stateMachine, context, { throwOnCycle: true }),
+      async () =>
+        evaluate("stateA", stateMachine, context, { throwOnCycle: true }),
       (error: CycleDetectedError) => {
         assert.strictEqual(error instanceof CycleDetectedError, true);
         assert.strictEqual(error.name, "CycleDetectedError");
@@ -19,10 +20,10 @@ describe("throwOnCycle option", () => {
         assert.strictEqual(error.toState, "stateA");
         assert.strictEqual(
           error.message,
-          'Cycle detected: attempted transition from "stateB" to "stateA" which was already visited'
+          'Cycle detected: attempted transition from "stateB" to "stateA" which was already visited',
         );
         return true;
-      }
+      },
     );
   });
 
@@ -33,7 +34,9 @@ describe("throwOnCycle option", () => {
       stateB: { stateA: () => true },
     };
 
-    const result = await evaluate("stateA", stateMachine, context, { throwOnCycle: false });
+    const result = await evaluate("stateA", stateMachine, context, {
+      throwOnCycle: false,
+    });
 
     assert.strictEqual(result, "stateB");
   });
@@ -59,13 +62,14 @@ describe("throwOnCycle option", () => {
     };
 
     await assert.rejects(
-      async () => evaluate("stateA", stateMachine, context, { throwOnCycle: true }),
+      async () =>
+        evaluate("stateA", stateMachine, context, { throwOnCycle: true }),
       (error: CycleDetectedError) => {
         assert.strictEqual(error instanceof CycleDetectedError, true);
         assert.strictEqual(error.fromState, "stateC");
         assert.strictEqual(error.toState, "stateA");
         return true;
-      }
+      },
     );
   });
 
@@ -77,12 +81,13 @@ describe("throwOnCycle option", () => {
     };
 
     await assert.rejects(
-      async () => evaluate("start", stateMachine, context, { throwOnCycle: true }),
+      async () =>
+        evaluate("start", stateMachine, context, { throwOnCycle: true }),
       (error: CycleDetectedError) => {
         assert.strictEqual(error.fromState, "middle");
         assert.strictEqual(error.toState, "start");
         return true;
-      }
+      },
     );
   });
 
@@ -95,7 +100,9 @@ describe("throwOnCycle option", () => {
       end: {},
     };
 
-    const result = await evaluate("start", stateMachine, context, { throwOnCycle: true });
+    const result = await evaluate("start", stateMachine, context, {
+      throwOnCycle: true,
+    });
 
     assert.strictEqual(result, "end");
   });

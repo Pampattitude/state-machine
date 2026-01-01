@@ -30,6 +30,10 @@ npm install              # Install dependencies
 npm test                 # Run all tests
 npm run test:coverage    # Run tests with coverage report
 npm run run              # Run example (src/index.ts)
+npm run lint             # Check for linting errors
+npm run lint:fix         # Fix auto-fixable lint errors
+npm run format           # Format all TypeScript files
+npm run format:check     # Check if files are formatted
 ```
 
 ## Project Structure
@@ -48,6 +52,17 @@ src/
     ├── cycles/          # Cycle detection and throwOnCycle tests
     ├── edge-cases/      # Edge cases and different start states
     └── scenarios/       # Real-world workflow examples
+
+.github/
+├── copilot-instructions.md  # This file - AI coding instructions
+├── decisions/           # Technical decision records
+└── history/             # Project history entries
+
+.husky/
+└── pre-commit           # Git pre-commit hook (runs lint-staged)
+
+.prettierrc              # Prettier configuration
+eslint.config.mjs        # ESLint flat config
 ```
 
 ## Core API
@@ -131,6 +146,8 @@ Uses Node.js built-in test runner (`node:test`) with `tsx`:
 - `tsx` runs TypeScript directly without compilation step
 - `tsconfig.json` configured for ES2022, NodeNext modules, strict mode
 - No external runtime dependencies - zero dependency core
+- **Code style**: Prettier (semicolons, double quotes, 2-space indent) + ESLint with TypeScript rules
+- **Pre-commit hooks**: Husky + lint-staged automatically format and lint staged `.ts` files
 
 ---
 
@@ -152,6 +169,7 @@ Decision records are stored in [.github/decisions/](.github/decisions/) with one
 > **Note to AI agents**: When making significant changes, you MUST add a new file to `.github/history/` with the format `YYYY-MM-DD-short-description.md`. See existing files for examples.
 
 History entries are stored in [.github/history/](.github/history/) with one file per entry:
+- [2026-01-02-linting-formatting-infrastructure.md](history/2026-01-02-linting-formatting-infrastructure.md) - Added Prettier, ESLint, Husky, lint-staged
 - [2026-01-01-modular-file-structure.md](history/2026-01-01-modular-file-structure.md) - Split state-machine.ts into lib/ modules
 - [2026-01-01-full-type-safety.md](history/2026-01-01-full-type-safety.md) - Removed `any`, added TContext generic
 - [2026-01-01-evaluate-once-and-throw-on-cycle.md](history/2026-01-01-evaluate-once-and-throw-on-cycle.md) - Added evaluateOnce() and throwOnCycle option

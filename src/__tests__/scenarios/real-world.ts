@@ -75,7 +75,8 @@ describe("Real-world scenarios", () => {
       },
       underReview: {
         approved: (ctx: typeof context) => ctx.isApproved,
-        rejected: (ctx: typeof context) => !ctx.isApproved && !ctx.needsRevision,
+        rejected: (ctx: typeof context) =>
+          !ctx.isApproved && !ctx.needsRevision,
         revision: (ctx: typeof context) => ctx.needsRevision,
       },
       revision: { submitted: () => true },
