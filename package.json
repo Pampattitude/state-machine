@@ -2,8 +2,14 @@
   "name": "state-machine",
   "version": "1.0.0",
   "description": "A TypeScript state machine library with conditional transitions",
-  "main": "index.js",
+  "main": "dist/state-machine.js",
+  "types": "dist/state-machine.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "build": "tsc",
+    "build:clean": "rimraf dist && tsc",
     "run": "tsx src/index.ts",
     "test": "tsx --test src/__tests__/**/*.ts",
     "test:coverage": "c8 --include=src/lib/**/*.ts tsx --test src/__tests__/**/*.ts",
@@ -11,6 +17,7 @@
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write \"src/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\"",
+    "prepublishOnly": "npm run build:clean && npm test",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -37,6 +44,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "prettier": "^3.7.4",
+    "rimraf": "^6.1.2",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.51.0"
