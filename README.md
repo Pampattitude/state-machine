@@ -2,7 +2,7 @@
 
 A TypeScript state machine library that evaluates state transitions based on conditional functions. Supports sync/async transitions, context-based conditions, and automatic cycle detection.
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
 
 ## Features
 
