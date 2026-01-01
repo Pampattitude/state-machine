@@ -1,16 +1,31 @@
-type TransitionEvaluationFunction<TContext extends object> = (
-  context: TContext
-) => boolean | PromiseLike<boolean>;
+/**
+ * A function that evaluates whether a transition should occur.
+ * Each transition can define its own context requirements.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TransitionEvaluationFunction = (context: any) => boolean | PromiseLike<boolean>;
 
-type StateTransitions<TStates extends string, TContext extends object> = {
-  [K in TStates]?: TransitionEvaluationFunction<TContext>;
+/**
+ * Defines the transitions for a single state.
+ * Keys are target state names, values are evaluation functions.
+ */
+type StateTransitions<TStates extends string> = {
+  [K in TStates]?: TransitionEvaluationFunction;
 };
 
-type StateMachineDefinition<TStates extends string, TContext extends object> = {
-  [K in TStates]: StateTransitions<TStates, TContext>;
+/**
+ * A complete state machine definition.
+ * All possible states must be defined as top-level keys.
+ * Each state can have transitions to any subset of other states.
+ */
+type StateMachineDefinition<TStates extends string> = {
+  [K in TStates]: StateTransitions<TStates>;
 };
 
-type ExtractStates<T> = T extends StateMachineDefinition<infer S, object> ? S : never;
+/**
+ * Extracts the state names from a state machine definition.
+ */
+type ExtractStates<T> = T extends StateMachineDefinition<infer S> ? S : never;
 
 /**
  * Evaluates a state machine starting from the given state.
@@ -22,13 +37,12 @@ type ExtractStates<T> = T extends StateMachineDefinition<infer S, object> ? S : 
  * @returns The final state after evaluation completes
  */
 export const evaluate = async <
-  TContext extends object,
-  const TStateMachine extends StateMachineDefinition<string, TContext>,
+  const TStateMachine extends StateMachineDefinition<string>,
   TStates extends string = Extract<keyof TStateMachine, string>,
 >(
   startState: TStates,
-  stateMachine: TStateMachine & StateMachineDefinition<TStates, TContext>,
-  context: TContext
+  stateMachine: TStateMachine & StateMachineDefinition<TStates>,
+  context: object
 ): Promise<TStates> => {
   let hasMoved = false;
   let currentState: TStates = startState;
@@ -37,7 +51,7 @@ export const evaluate = async <
   do {
     hasMoved = false;
 
-    const currentTransitions = stateMachine[currentState] as StateTransitions<TStates, TContext>;
+    const currentTransitions = stateMachine[currentState] as StateTransitions<TStates>;
     for (const candidateNextState in currentTransitions) {
       const typedCandidateNextState = candidateNextState as TStates;
       const evaluationFunction = currentTransitions[typedCandidateNextState];
