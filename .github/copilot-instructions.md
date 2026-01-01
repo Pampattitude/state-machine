@@ -3,6 +3,9 @@
 ## ⚠️ CRITICAL: Always Update Project History
 **After completing ANY significant change, you MUST add an entry to the Project History section at the bottom of this file.** This includes: adding features, fixing bugs, changing types, adding tests, modifying scripts, or any other meaningful work. No exceptions.
 
+## ⚠️ CRITICAL: Always Document Technical Decisions
+**When choosing between libraries, tools, or architectural approaches, you MUST add a decision record to `.github/decisions/`** with format `YYYY-MM-DD-short-description.md`. Document: context, options considered, decision made, and consequences.
+
 ## Project Overview
 A TypeScript state machine library that evaluates state transitions based on conditional functions. The library supports sync/async transitions, context-based conditions, and automatic cycle detection.
 
@@ -84,6 +87,19 @@ Uses Node.js built-in test runner (`node:test`) with `tsx`:
 - `tsx` runs TypeScript directly without compilation step
 - `tsconfig.json` configured for ES2022, NodeNext modules, strict mode
 - No external runtime dependencies - zero dependency core
+
+---
+
+## Technical Decisions
+
+> **Note to AI agents**: When choosing between libraries, tools, or approaches, you MUST add a decision record to `.github/decisions/` with format `YYYY-MM-DD-short-description.md`.
+
+Decision records are stored in [.github/decisions/](.github/decisions/) with one file per decision:
+- [2026-01-01-c8-for-coverage.md](decisions/2026-01-01-c8-for-coverage.md) - Why c8 over nyc/Istanbul
+- [2026-01-01-tsx-over-ts-node.md](decisions/2026-01-01-tsx-over-ts-node.md) - Why tsx over ts-node
+- [2026-01-01-node-test-runner.md](decisions/2026-01-01-node-test-runner.md) - Why Node.js built-in test runner
+
+*Add new entries to the top of this list when creating new decision files.*
 
 ---
 
