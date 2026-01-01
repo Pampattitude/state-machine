@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluate, CycleDetectedError } from "../../state-machine";
+import { evaluate, CycleDetectedError } from "../..";
 
 describe("throwOnCycle option", () => {
   it("should throw CycleDetectedError when throwOnCycle is true and cycle is detected", async () => {

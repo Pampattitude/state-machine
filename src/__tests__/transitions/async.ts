@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluate } from "../../state-machine";
+import { evaluate } from "../..";
 
 describe("Async transitions", () => {
   it("should handle async transition functions", async () => {

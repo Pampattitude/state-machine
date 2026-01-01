@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluate } from "../../state-machine";
+import { evaluate } from "../..";
 
 describe("Multiple transition candidates", () => {
   it("should take the first matching transition", async () => {

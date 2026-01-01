@@ -2,8 +2,8 @@
   "name": "state-machine",
   "version": "1.0.0",
   "description": "A TypeScript state machine library with conditional transitions",
-  "main": "dist/state-machine.js",
-  "types": "dist/state-machine.d.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "files": [
     "dist"
   ],
