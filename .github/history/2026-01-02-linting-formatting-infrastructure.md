@@ -40,7 +40,7 @@
 **New devDependencies:**
 - `prettier` ^3.7.4
 - `eslint` ^9.39.2
-- `@eslint/js` ^9.28.0
+- `@eslint/js` ^9.39.2
 - `typescript-eslint` ^8.51.0
 - `husky` ^9.1.7
 - `lint-staged` ^16.2.7
