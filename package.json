@@ -12,7 +12,7 @@
     "build:clean": "rimraf dist && tsc",
     "run": "tsx src/index.ts",
     "test": "tsx --test src/__tests__/**/*.ts",
-    "test:coverage": "c8 --include=src/lib/**/*.ts tsx --test src/__tests__/**/*.ts",
+    "test:coverage": "c8 --include=src/lib/**/*.ts --reporter=text --reporter=json-summary tsx --test src/__tests__/**/*.ts",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write \"src/**/*.ts\"",

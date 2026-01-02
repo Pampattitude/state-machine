@@ -56,7 +56,8 @@ src/
 .github/
 ├── copilot-instructions.md  # This file - AI coding instructions
 ├── decisions/           # Technical decision records
-└── history/             # Project history entries
+├── history/             # Project history entries
+└── workflows/           # GitHub Actions CI/CD workflows
 
 .husky/
 └── pre-commit           # Git pre-commit hook (runs lint-staged)
@@ -169,6 +170,7 @@ Decision records are stored in [.github/decisions/](.github/decisions/) with one
 > **Note to AI agents**: When making significant changes, you MUST add a new file to `.github/history/` with the format `YYYY-MM-DD-short-description.md`. See existing files for examples.
 
 History entries are stored in [.github/history/](.github/history/) with one file per entry:
+- [2026-01-02-github-actions-workflow.md](history/2026-01-02-github-actions-workflow.md) - GitHub Actions CI/CD with coverage comments
 - [2026-01-02-linting-formatting-infrastructure.md](history/2026-01-02-linting-formatting-infrastructure.md) - Added Prettier, ESLint, Husky, lint-staged
 - [2026-01-01-modular-file-structure.md](history/2026-01-01-modular-file-structure.md) - Split state-machine.ts into lib/ modules
 - [2026-01-01-full-type-safety.md](history/2026-01-01-full-type-safety.md) - Removed `any`, added TContext generic

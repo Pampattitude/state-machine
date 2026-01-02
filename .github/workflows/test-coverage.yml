@@ -1,0 +1,204 @@
+name: Test & Coverage
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  # This job runs on push to main to cache baseline coverage
+  cache-main-coverage:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      - name: Cache main branch coverage
+        uses: actions/cache/save@v4
+        with:
+          path: coverage/coverage-summary.json
+          key: coverage-main-${{ github.sha }}
+
+  # This job runs on PRs to compare coverage and post a comment
+  pr-coverage-report:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linting
+        run: npm run lint
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      - name: Verify coverage report exists
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            echo "Coverage report generated successfully"
+            cat coverage/coverage-summary.json | jq '.total'
+          else
+            echo "::error::Coverage report not found"
+            exit 1
+          fi
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-pr-${{ github.event.pull_request.number }}-${{ github.sha }}
+          path: coverage/coverage-summary.json
+          retention-days: 90
+
+      - name: Restore main branch coverage for comparison
+        id: restore-main-coverage
+        uses: actions/cache/restore@v4
+        with:
+          path: main-coverage/coverage-summary.json
+          key: coverage-main-
+          restore-keys: |
+            coverage-main-
+
+      - name: Compare coverage and create comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            
+            // Current PR coverage
+            let prCoverage = null;
+            if (fs.existsSync('coverage/coverage-summary.json')) {
+              prCoverage = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8'));
+            }
+            
+            // Main branch coverage (if available)
+            let mainCoverage = null;
+            if (fs.existsSync('main-coverage/coverage-summary.json')) {
+              mainCoverage = JSON.parse(fs.readFileSync('main-coverage/coverage-summary.json', 'utf8'));
+            }
+            
+            if (!prCoverage) {
+              console.log('No PR coverage data found');
+              return;
+            }
+            
+            const formatPct = (pct) => pct.toFixed(2) + '%';
+            const formatDiff = (current, baseline) => {
+              if (baseline === null || baseline === undefined) return 'N/A';
+              const diff = current - baseline;
+              if (diff > 0) return `+${diff.toFixed(2)}% 📈`;
+              if (diff < 0) return `${diff.toFixed(2)}% 📉`;
+              return `±0.00% ➡️`;
+            };
+            
+            const getStatusIcon = (pct) => {
+              if (pct >= 100) return '🟢';
+              if (pct >= 80) return '🟡';
+              return '🔴';
+            };
+            
+            const pr = prCoverage.total;
+            const main = mainCoverage?.total;
+            
+            let comment = `## 📊 Code Coverage Report\n\n`;
+            comment += `| Metric | Coverage | ${main ? 'vs Main' : 'Baseline'} |\n`;
+            comment += `|--------|----------|----------|\n`;
+            comment += `| ${getStatusIcon(pr.statements.pct)} Statements | ${formatPct(pr.statements.pct)} | ${formatDiff(pr.statements.pct, main?.statements?.pct)} |\n`;
+            comment += `| ${getStatusIcon(pr.branches.pct)} Branches | ${formatPct(pr.branches.pct)} | ${formatDiff(pr.branches.pct, main?.branches?.pct)} |\n`;
+            comment += `| ${getStatusIcon(pr.functions.pct)} Functions | ${formatPct(pr.functions.pct)} | ${formatDiff(pr.functions.pct, main?.functions?.pct)} |\n`;
+            comment += `| ${getStatusIcon(pr.lines.pct)} Lines | ${formatPct(pr.lines.pct)} | ${formatDiff(pr.lines.pct, main?.lines?.pct)} |\n`;
+            
+            comment += `\n### 📈 Coverage Details\n\n`;
+            comment += `| Metric | Covered | Total |\n`;
+            comment += `|--------|---------|-------|\n`;
+            comment += `| Statements | ${pr.statements.covered} | ${pr.statements.total} |\n`;
+            comment += `| Branches | ${pr.branches.covered} | ${pr.branches.total} |\n`;
+            comment += `| Functions | ${pr.functions.covered} | ${pr.functions.total} |\n`;
+            comment += `| Lines | ${pr.lines.covered} | ${pr.lines.total} |\n`;
+            
+            if (!main) {
+              comment += `\n> ℹ️ **Note:** No baseline coverage from \`main\` branch available yet. `;
+              comment += `Coverage comparison will be available after the first merge to \`main\`.\n`;
+            }
+            
+            comment += `\n---\n`;
+            comment += `<sub>📝 Coverage generated by c8 • Commit: ${context.sha.substring(0, 7)}</sub>`;
+            
+            // Find existing comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('📊 Code Coverage Report')
+            );
+            
+            if (botComment) {
+              // Update existing comment
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: comment
+              });
+            } else {
+              // Create new comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment
+              });
+            }
+
+      - name: Check coverage thresholds
+        run: |
+          LINES_PCT=$(jq '.total.lines.pct' coverage/coverage-summary.json)
+          STATEMENTS_PCT=$(jq '.total.statements.pct' coverage/coverage-summary.json)
+          FUNCTIONS_PCT=$(jq '.total.functions.pct' coverage/coverage-summary.json)
+          BRANCHES_PCT=$(jq '.total.branches.pct' coverage/coverage-summary.json)
+          
+          echo "Coverage Summary:"
+          echo "  Statements: ${STATEMENTS_PCT}%"
+          echo "  Branches:   ${BRANCHES_PCT}%"
+          echo "  Functions:  ${FUNCTIONS_PCT}%"
+          echo "  Lines:      ${LINES_PCT}%"
+          
+          # Fail if line coverage drops below 80%
+          if (( $(echo "$LINES_PCT < 80" | bc -l) )); then
+            echo "::error::Line coverage (${LINES_PCT}%) is below 80% threshold"
+            exit 1
+          fi
+          
+          echo "✅ All coverage thresholds passed!"
