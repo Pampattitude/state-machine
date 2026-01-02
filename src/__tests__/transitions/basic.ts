@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluate } from "../../state-machine";
+import { evaluate } from "../..";
 
 describe("Basic transitions", () => {
   it("should stay at start state when no transitions are defined", async () => {

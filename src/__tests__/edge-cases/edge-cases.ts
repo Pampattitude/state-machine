@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluate } from "../../state-machine";
+import { evaluate } from "../..";
 
 describe("Starting from different states", () => {
   it("should start from a middle state", async () => {

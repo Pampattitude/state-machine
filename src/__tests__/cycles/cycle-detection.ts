@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluate } from "../../state-machine";
+import { evaluate } from "../..";
 
 describe("Cycle detection", () => {
   it("should detect and stop at simple cycle (A -> B -> A)", async () => {

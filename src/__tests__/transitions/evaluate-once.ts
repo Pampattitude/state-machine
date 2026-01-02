@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert";
-import { evaluateOnce } from "../../state-machine";
+import { evaluateOnce } from "../..";
 
 describe("evaluateOnce - single transition evaluation", () => {
   it("should execute only one transition even when chain is possible", async () => {

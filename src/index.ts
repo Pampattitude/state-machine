@@ -1,28 +1,25 @@
-import { evaluate } from "./state-machine";
+/**
+ * State Machine Library
+ *
+ * A TypeScript state machine library that evaluates state transitions
+ * based on conditional functions. Supports sync/async transitions,
+ * context-based conditions, and automatic cycle detection.
+ *
+ * @packageDocumentation
+ */
 
-const main = async () => {
-  const stateMachine = {
-    start: { step1: async () => true, step2: async () => true },
-    step1: {
-      step2: (ctx: { moveToStep2: boolean }) => ctx.moveToStep2 == true,
-    },
-    step2: { end: async (ctx: { done: boolean }) => ctx.done == true },
-    end: {},
-  };
+// Core functions
+export { evaluate } from "./lib/evaluate";
+export { evaluateOnce } from "./lib/evaluate-once";
 
-  let currentState = "start";
-  currentState = await evaluate("start", stateMachine, {});
-  console.log(currentState, {});
+// Error classes
+export { CycleDetectedError } from "./lib/errors";
 
-  currentState = await evaluate(currentState, stateMachine, {
-    moveToStep2: true,
-  });
-  console.log(currentState, { moveToStep2: true });
-
-  currentState = await evaluate(currentState, stateMachine, { done: true });
-  console.log(currentState, { done: true });
-
-  return { currentState };
-};
-
-main().then(console.log).catch(console.error);
+// Type definitions
+export type {
+  TransitionEvaluationFunction,
+  StateTransitions,
+  StateMachineDefinition,
+  ExtractStates,
+  EvaluateOptions,
+} from "./lib/types";
