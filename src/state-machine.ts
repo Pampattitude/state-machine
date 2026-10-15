@@ -16,27 +16,26 @@ export const evaluate = async <
   startState: keyof TStateMachine,
   stateMachine: TStateMachine,
   context: TContext,
-): Promise<keyof TStateMachine> => {
+): Promise<{
+  state: keyof TStateMachine;
+  history: Array<keyof TStateMachine>;
+}> => {
   let hasMoved = false;
   let currentState = startState;
   let previousStates = [currentState];
 
   do {
-    const candidateNextState = await evaluateOnce(
-      startState,
-      stateMachine,
-      context,
-    );
-    if (previousStates.includes(candidateNextState)) {
+    currentState = await evaluateOnce(currentState, stateMachine, context);
+
+    if (previousStates.includes(currentState)) {
       // Already went through this state, exiting
-      return currentState;
+      return { state: currentState, history: previousStates };
     }
 
-    previousStates.push(candidateNextState);
-    currentState = candidateNextState;
+    previousStates.push(currentState);
   } while (true);
-  
-  return currentState as never;
+
+  return null as never;
 };
 
 export const evaluateOnce = async <
@@ -70,16 +69,32 @@ export const trans = <TSchema extends z.ZodObject, TContext extends object>(
   schema: TSchema,
   callback: TransitionEvaluationFunction<z.infer<TSchema>>,
 ): TransitionEvaluationFunction<TContext> => {
-  return (context?: TContext): Awaitable<boolean> => {
+  return async (
+    context?: TContext,
+  ): Promise<{ result: true } | { result: false; reason: Error }> => {
     const schemaResult = schema.safeParse(context);
     if (!schemaResult.success) {
       // TODO(2026-10-05): warning output for caller
-      return false;
+      return { result: false, reason: schemaResult.error };
     }
     if (!schemaResult.data) {
-      return false;
+      return {
+        result: false,
+        reason: new Error(
+          `\`${schemaResult.data}\` returned from schema parse`,
+          {
+            cause: {
+              context,
+            },
+          },
+        ),
+      };
     }
 
-    return callback(schemaResult.data);
+    const result = await callback(schemaResult.data);
+    if (result !== true) {
+      return { result: false, reason: new Error(`Callback failed`) }; // TODO: not good
+    }
+    return { result: true };
   };
 };
