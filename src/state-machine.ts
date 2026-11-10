@@ -27,7 +27,6 @@ export const evaluate = async <
   state: keyof TStateMachine;
   history: Array<keyof TStateMachine>;
 }> => {
-  let hasMoved = false;
   let currentState = startState;
   let previousStates = [currentState];
 
@@ -41,8 +40,6 @@ export const evaluate = async <
 
     previousStates.push(currentState);
   } while (true);
-
-  return null as never;
 };
 
 export const evaluateOnce = async <
