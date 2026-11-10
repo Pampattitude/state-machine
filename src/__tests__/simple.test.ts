@@ -22,8 +22,8 @@ type Context = z.infer<typeof schemas.start> &
 
 const stateMachine = {
   start: {
-    step1: trans(schemas.start, (obj) => obj.skipToStep2 !== true),
-    step2: async (_: Context) => true,
+    step2: trans(schemas.start, (obj) => obj.skipToStep2 === true),
+    step1: () => true,
   },
   step1: {
     step2: trans(schemas.step2, (obj) => obj.moveToStep2 === true),
@@ -34,10 +34,10 @@ const stateMachine = {
 
 test("should move to `step1` then stop", async () => {
   const test = {
-    start: "start",
+    start: "start" as const,
     context: { skipToStep2: false, moveToStep2: false, done: false },
   };
-  const expected = {state: 'step1', history: ['start', 'step1']};
+  const expected = { state: "step1", history: ["start", "step1"] };
 
   const result = await evaluate(test.start, stateMachine, test.context);
 
@@ -46,10 +46,10 @@ test("should move to `step1` then stop", async () => {
 
 test("should move to `step2` then stop", async () => {
   const test = {
-    start: "start",
+    start: "start" as const,
     context: { skipToStep2: false, moveToStep2: true, done: false },
   };
-  const expected = {state: 'step2', history: ['start', 'step1', 'step2']};
+  const expected = { state: "step2", history: ["start", "step1", "step2"] };
 
   const result = await evaluate(test.start, stateMachine, test.context);
 
@@ -58,10 +58,10 @@ test("should move to `step2` then stop", async () => {
 
 test("should skip to `step2` then stop", async () => {
   const test = {
-    start: "start",
+    start: "start" as const,
     context: { skipToStep2: true, moveToStep2: false, done: false },
   };
-  const expected = {state: 'step2', history: ['start', 'step2']};
+  const expected = { state: "step2", history: ["start", "step2"] };
 
   const result = await evaluate(test.start, stateMachine, test.context);
 

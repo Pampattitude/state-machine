@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc",
     "start": "tsx src/index.ts",
-    "test": "tsx --test src/__tests__/*.ts"
+    "test": "tsx --test src/__tests__/*.ts",
+    "test:cover": "tsx --test --experimental-test-coverage src/__tests__/*.ts"
   },
   "repository": {
     "type": "git",

@@ -19,8 +19,8 @@ type Context = z.infer<typeof schemas.start> &
   z.infer<typeof schemas.end>;
 const stateMachine = {
   start: {
-    step1: async (_: Context) => true,
-    step2: async (_: Context) => true,
+    step2: trans(schemas.start, (obj) => obj.skipToStep2 === true),
+    step1: trans(schemas.start, (_) => true),
   },
   step1: {
     step2: trans(schemas.step2, (obj) => obj.moveToStep2 === true),

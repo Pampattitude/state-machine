@@ -2,15 +2,22 @@ import * as z from "zod";
 
 type Awaitable<T> = T | PromiseLike<T>;
 
-type TransitionEvaluationFunction<TContext> = (
+type Result = { result: true } | { result: false; reason: Error } | boolean;
+
+type TransitionEvaluationFunction<TContext, TResult> = (
   context: TContext,
-) => Awaitable<boolean>;
+) => Awaitable<TResult>;
 
 export const evaluate = async <
   TContext,
   TStateMachine extends Record<
     string,
-    Partial<Record<keyof TStateMachine, TransitionEvaluationFunction<TContext>>>
+    Partial<
+      Record<
+        keyof TStateMachine,
+        TransitionEvaluationFunction<TContext, Result>
+      >
+    >
   >,
 >(
   startState: keyof TStateMachine,
@@ -42,7 +49,12 @@ export const evaluateOnce = async <
   TContext,
   TStateMachine extends Record<
     string,
-    Partial<Record<keyof TStateMachine, TransitionEvaluationFunction<TContext>>>
+    Partial<
+      Record<
+        keyof TStateMachine,
+        TransitionEvaluationFunction<TContext, Result>
+      >
+    >
   >,
 >(
   startState: keyof TStateMachine,
@@ -58,7 +70,11 @@ export const evaluateOnce = async <
     }
 
     const result = await evaluationFunction(context);
-    if (result === true) {
+    if (typeof result === "boolean") {
+      if (result === true) {
+        return candidateNextState;
+      }
+    } else if (result.result === true) {
       return candidateNextState;
     }
   }
@@ -67,8 +83,8 @@ export const evaluateOnce = async <
 
 export const trans = <TSchema extends z.ZodObject, TContext extends object>(
   schema: TSchema,
-  callback: TransitionEvaluationFunction<z.infer<TSchema>>,
-): TransitionEvaluationFunction<TContext> => {
+  callback: TransitionEvaluationFunction<z.infer<TSchema>, boolean>,
+): TransitionEvaluationFunction<TContext, Result> => {
   return async (
     context?: TContext,
   ): Promise<{ result: true } | { result: false; reason: Error }> => {
@@ -93,7 +109,10 @@ export const trans = <TSchema extends z.ZodObject, TContext extends object>(
 
     const result = await callback(schemaResult.data);
     if (result !== true) {
-      return { result: false, reason: new Error(`Callback failed`) }; // TODO: not good
+      return {
+        result: false,
+        reason: new Error(`Callback returned \`false\``),
+      }; // TODO: not good
     }
     return { result: true };
   };
